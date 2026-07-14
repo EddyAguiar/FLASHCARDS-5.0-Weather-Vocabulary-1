@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>Flashcards • Weather Vocabulary</title>
+    <style>
+        :root {
+            --sunny: #f59e0b;
+            --cloudy: #6b7280;
+            --rainy: #3b82f6;
+            --snowy: #e5e7eb;
+            --windy: #8b5cf6;
+            --temperature: #ef4444;
+            --severe: #7B1FA2;
+            --comparison: #4f7df3;
+            --practice: #10b981;
+            --natural: #e67e22;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f0f4f8;
+            padding: 16px;
+            max-width: 1200px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        h1 {
+            font-size: 1.8rem;
+            color: #0f172a;
+            text-align: center;
+            margin-bottom: 0.25rem;
+            border-bottom: 2px solid #e2e8f0;
+            padding-bottom: 8px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 20px;
+            font-style: italic;
+            font-size: 0.95rem;
+        }
+
+        .categories {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 24px;
+            justify-content: center;
+        }
+
+        .category-btn {
+            padding: 6px 16px;
+            border-radius: 30px;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: all 0.2s;
+            background: #e2e8f0;
+            color: #1e293b;
+        }
+        .category-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        .sunny-btn { background-color: var(--sunny); color: white; }
+        .cloudy-btn { background-color: var(--cloudy); color: white; }
+        .rainy-btn { background-color: var(--rainy); color: white; }
+        .snowy-btn { background-color: var(--snowy); color: #1e293b; }
+        .windy-btn { background-color: var(--windy); color: white; }
+        .temperature-btn { background-color: var(--temperature); color: white; }
+        .severe-btn { background-color: var(--severe); color: white; }
+        .comparison-btn { background-color: var(--comparison); color: white; }
+        .natural-btn { background-color: var(--natural); color: white; }
+        .practice-btn { background-color: var(--practice); color: white; }
+
+        .flashcards-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+            gap: 20px;
+        }
+
+        .flashcard {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            padding: 18px;
+            cursor: pointer;
+            transition: all 0.25s;
+            border-left: 6px solid;
+            position: relative;
+        }
+        .flashcard:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 20px rgba(0,0,0,0.1);
+        }
+        .flashcard.sunny { border-color: var(--sunny); }
+        .flashcard.cloudy { border-color: var(--cloudy); }
+        .flashcard.rainy { border-color: var(--rainy); }
+        .flashcard.snowy { border-color: var(--snowy); border-left-color: #9ca3af; }
+        .flashcard.windy { border-color: var(--windy); }
+        .flashcard.temperature { border-color: var(--temperature); }
+        .flashcard.severe { border-color: var(--severe); }
+        .flashcard.comparison { border-color: var(--comparison); }
+        .flashcard.natural { border-color: var(--natural); }
+        .flashcard.practice { border-color: var(--practice); }
+
+        .flashcard-header {
+            font-weight: 700;
+            font-size: 1.2rem;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+        .flashcard-header .emoji { font-size: 1.4rem; }
+
+        .content { display: none; }
+        .content.active { display: block; animation: fadeIn 0.3s ease; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .question {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            font-size: 0.95rem;
+            pointer-events: none;
+        }
+
+        .answer, .explanation, .examples, .tip, .structure {
+            padding: 12px;
+            border-radius: 12px;
+            margin: 10px 0;
+            pointer-events: none;
+        }
+        .answer { background: #e0f2fe; border-left: 3px solid var(--sunny); }
+        .explanation { background: #dcfce7; border-left: 3px solid var(--rainy); }
+        .examples { background: #fff3e0; border-left: 3px solid var(--cloudy); }
+        .tip { background: #fff1cf; border-left: 3px solid #f4b942; }
+        .structure { background: #e6f0ff; border-left: 3px solid #4caf50; font-family: monospace; }
+        .practice-content { background: #f9eefc; padding: 12px; border-radius: 12px; margin: 10px 0; border-left: 3px solid var(--practice); }
+
+        .example-item {
+            margin-bottom: 8px;
+            padding: 6px 6px 6px 20px;
+            position: relative;
+            background: #fafafa;
+            border-radius: 8px;
+        }
+        .example-item:before { content: "→"; position: absolute; left: 4px; color: #4b5563; }
+        .example-item .example-text {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 6px;
+        }
+        .example-item .example-en { font-weight: 500; }
+        .example-item .example-pt { color: #475569; font-size: 0.9rem; }
+
+        .practice-item {
+            margin-bottom: 16px;
+            padding: 12px;
+            background: #ffffffcc;
+            border-radius: 16px;
+            border-left: 3px solid var(--practice);
+        }
+        .practice-question { font-weight: 700; color: #7B1FA2; margin-bottom: 8px; }
+
+        .quiz-options {
+            list-style: none;
+            padding-left: 0;
+            margin: 6px 0;
+        }
+        .quiz-options li {
+            background: #f8fafc;
+            margin: 5px 0;
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            border: 2px solid #e2e8f0;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        .quiz-options li:hover {
+            background: #e2e8f0;
+            transform: translateX(3px);
+        }
+        .correct { 
+            background: #28a745 !important; 
+            border-color: #1a7a3a !important; 
+            color: white !important; 
+            font-weight: 700;
+        }
+        .incorrect { 
+            background: #dc3545 !important; 
+            border-color: #a02020 !important; 
+            color: white !important; 
+            font-weight: 700;
+        }
+
+        .practice-answer {
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-top: 10px;
+            display: none;
+            font-size: 0.95rem;
+            font-weight: 700;
+            border-left: 4px solid;
+            text-align: center;
+        }
+        .practice-answer.active { display: block; }
+        .practice-answer.correct-answer {
+            background: #d4edda;
+            border-color: #28a745;
+            color: #155724;
+        }
+        .practice-answer.incorrect-answer {
+            background: #f8d7da;
+            border-color: #dc3545;
+            color: #721c24;
+        }
+
+        .audio-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin: 6px 0 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 5;
+        }
+        .audio-btn {
+            background: #eef2f6;
+            border: none;
+            border-radius: 30px;
+            padding: 3px 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: #1f2a44;
+            cursor: pointer;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            pointer-events: auto;
+            position: relative;
+            z-index: 10;
+        }
+        .audio-btn:hover { background: #d0d9e6; }
+        .audio-btn.playing { background: #4f7df3; color: white; }
+        .audio-btn.playing::after {
+            content: " ▶";
+            font-size: 0.7rem;
+        }
+
+        .shadowing-text {
+            background: #f0f7ff;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border-left: 3px solid #4f7df3;
+            margin: 6px 0;
+            font-style: italic;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 8px 0;
+        }
+        .comparison-grid .comp-item {
+            background: #f8fafc;
+            padding: 10px;
+            border-radius: 12px;
+            border: 1px solid #e2e8f0;
+        }
+        .comparison-grid .comp-item strong {
+            display: block;
+            color: #0f172a;
+            font-size: 1rem;
+        }
+        .comparison-grid .comp-item .comp-desc {
+            font-size: 0.85rem;
+            color: #475569;
+            margin-top: 4px;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding: 0;
+            margin: 8px 0;
+        }
+        .feature-list li {
+            padding: 6px 12px;
+            background: #f8fafc;
+            margin: 4px 0;
+            border-radius: 8px;
+            border-left: 3px solid var(--sunny);
+        }
+        .feature-list li strong {
+            color: var(--sunny);
+        }
+
+        .hidden { display: none; }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            color: #777;
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+        }
+        footer a { color: #1d4b8f; text-decoration: none; }
+        footer a:hover { text-decoration: underline; }
+
+        .weather-icon {
+            font-size: 2rem;
+            margin-right: 6px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--practice);
+            margin: 12px 0 8px;
+            padding: 6px 12px;
+            background: #f3e8f7;
+            border-radius: 30px;
+            display: inline-block;
+        }
+
+        .dialogue-box {
+            background: #f8faff;
+            border-radius: 16px;
+            padding: 14px;
+            margin: 8px 0;
+            border: 1px solid #dce5f5;
+        }
+        .dialogue-box .speaker {
+            font-weight: 700;
+            color: var(--sunny);
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; }
+            .flashcards-container { grid-template-columns: 1fr; }
+            .category-btn { padding: 5px 12px; font-size: 0.8rem; }
+            h1 { font-size: 1.5rem; }
+            .comparison-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <h1>🌤️ Weather Vocabulary</h1>
+    <div class="subtitle">🔊 Clique nos cards para explorar · Áudio American & British</div>
+
+    <div class="categories">
+        <button class="category-btn sunny-btn" onclick="filterCards('sunny')">☀️ Sunny</button>
+        <button class="category-btn cloudy-btn" onclick="filterCards('cloudy')">☁️ Cloudy</button>
+        <button class="category-btn rainy-btn" onclick="filterCards('rainy')">🌧️ Rainy</button>
+        <button class="category-btn snowy-btn" onclick="filterCards('snowy')">❄️ Snowy</button>
+        <button class="category-btn windy-btn" onclick="filterCards('windy')">💨 Windy</button>
+        <button class="category-btn temperature-btn" onclick="filterCards('temperature')">🌡️ Temperature</button>
+        <button class="category-btn severe-btn" onclick="filterCards('severe')">⚠️ Severe</button>
+        <button class="category-btn comparison-btn" onclick="filterCards('comparison')">⚖️ Comparisons</button>
+        <button class="category-btn natural-btn" onclick="filterCards('natural')">🌿 Natural</button>
+        <button class="category-btn practice-btn" onclick="filterCards('practice')">📝 Practice</button>
+        <button class="category-btn" onclick="filterCards('all')" style="background: #2d3748; color: white;">📚 Todos</button>
+    </div>
+
+    <div class="flashcards-container" id="flashcardContainer"></div>
+
+    <footer>
+        Preparação para Exames • Cambridge • IELTS • TOEFL • Duolingo English Test (DET)<br>
+        <span class="copyright">© English VClass • Edson D'Aguiar</span>
+        • Agende Aulas <a href="https://wa.me/5541991725009" target="_blank">• VClass English •</a>
+    </footer>
+
+    <script>
+        // ===== FUNÇÃO PARA EMBARALHAR ARRAY =====
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // ===== DADOS DOS FLASHCARDS =====
+        const flashcardData = [
+            // ===== SUNNY =====
+            {
+                id: 'sunny-1',
+                emoji: '☀️',
+                title: 'Sunny Weather',
+                borderClass: 'sunny',
+                question: 'What does "sunny" mean?',
+                answer: 'Bright and clear weather with a lot of sunshine. Perfect for outdoor activities.',
+                features: [
+                    { feature: 'Definition', description: 'Bright and clear with sunshine' },
+                    { feature: 'Synonyms', description: 'bright, clear, radiant' },
+                    { feature: 'Antonyms', description: 'cloudy, overcast, gloomy' }
+                ],
+                examples: [
+                    { en: "It's a beautiful sunny day.", pt: "É um lindo dia ensolarado." },
+                    { en: "We had sunny weather all week.", pt: "Tivemos tempo ensolarado a semana toda." },
+                    { en: "The forecast says it will be sunny tomorrow.", pt: "A previsão diz que estará ensolarado amanhã." }
+                ],
+                tip: '☀️ "Sunny" é usado para descrever dias claros e com muito sol.'
+            },
+            // ===== CLOUDY =====
+            {
+                id: 'cloudy-1',
+                emoji: '☁️',
+                title: 'Cloudy Weather',
+                borderClass: 'cloudy',
+                question: 'What does "cloudy" mean?',
+                answer: 'When the sky is covered with clouds, blocking the sun. Can lead to rain.',
+                features: [
+                    { feature: 'Definition', description: 'Sky covered with clouds' },
+                    { feature: 'Synonyms', description: 'overcast, grey, gloomy' },
+                    { feature: 'Antonyms', description: 'sunny, clear, bright' }
+                ],
+                examples: [
+                    { en: "It's cloudy today, but it might not rain.", pt: "Está nublado hoje, mas pode não chover." },
+                    { en: "The sky is cloudy and grey.", pt: "O céu está nublado e cinza." },
+                    { en: "We had cloudy weather all morning.", pt: "Tivemos tempo nublado a manhã toda." }
+                ],
+                tip: '☁️ "Cloudy" é usado quando o céu está coberto de nuvens.'
+            },
+            // ===== RAINY =====
+            {
+                id: 'rainy-1',
+                emoji: '🌧️',
+                title: 'Rainy Weather',
+                borderClass: 'rainy',
+                question: 'What does "rainy" mean?',
+                answer: 'Weather with a lot of rain. You might need an umbrella or raincoat.',
+                features: [
+                    { feature: 'Definition', description: 'Weather with rain' },
+                    { feature: 'Synonyms', description: 'wet, drizzly, showery' },
+                    { feature: 'Types', description: 'drizzle (light rain), downpour (heavy rain)' }
+                ],
+                examples: [
+                    { en: "It's rainy today, don't forget your umbrella.", pt: "Está chuvoso hoje, não esqueça seu guarda-chuva." },
+                    { en: "We had a rainy afternoon.", pt: "Tivemos uma tarde chuvosa." },
+                    { en: "The rainy season starts in November.", pt: "A estação chuvosa começa em novembro." }
+                ],
+                tip: '🌧️ "Rainy" descreve dias com chuva. "Drizzle" é chuva leve, "downpour" é chuva forte.'
+            },
+            // ===== SNOWY =====
+            {
+                id: 'snowy-1',
+                emoji: '❄️',
+                title: 'Snowy Weather',
+                borderClass: 'snowy',
+                question: 'What does "snowy" mean?',
+                answer: 'Weather with snow falling. Common in winter and cold climates.',
+                features: [
+                    { feature: 'Definition', description: 'Weather with snow' },
+                    { feature: 'Synonyms', description: 'white, wintry, frosty' },
+                    { feature: 'Types', description: 'snowfall, blizzard (heavy snow + wind)' }
+                ],
+                examples: [
+                    { en: "It's snowy outside, let's build a snowman!", pt: "Está nevando lá fora, vamos fazer um boneco de neve!" },
+                    { en: "We had a snowy winter this year.", pt: "Tivemos um inverno com neve este ano." },
+                    { en: "The snowy mountains are beautiful.", pt: "As montanhas cobertas de neve são lindas." }
+                ],
+                tip: '❄️ "Snowy" descreve tempo com neve. "Blizzard" é uma tempestade de neve severa.'
+            },
+            // ===== WINDY =====
+            {
+                id: 'windy-1',
+                emoji: '💨',
+                title: 'Windy Weather',
+                borderClass: 'windy',
+                question: 'What does "windy" mean?',
+                answer: 'Weather with strong or noticeable wind. Can be a breeze or a gale.',
+                features: [
+                    { feature: 'Definition', description: 'Weather with wind' },
+                    { feature: 'Types', description: 'breeze (light), gale (strong), gust (sudden)' },
+                    { feature: 'Synonyms', description: 'blustery, gusty, breezy' }
+                ],
+                examples: [
+                    { en: "It's very windy today, hold on to your hat!", pt: "Está muito ventoso hoje, segure seu chapéu!" },
+                    { en: "We had a windy afternoon at the beach.", pt: "Tivemos uma tarde ventosa na praia." },
+                    { en: "The wind is blowing strongly.", pt: "O vento está soprando forte." }
+                ],
+                tip: '💨 "Windy" descreve dias com vento. "Breeze" é vento leve, "gale" é vento forte.'
+            },
+            // ===== TEMPERATURE =====
+            {
+                id: 'temperature-1',
+                emoji: '🌡️',
+                title: 'Temperature Words',
+                borderClass: 'temperature',
+                question: 'How do we describe temperature?',
+                answer: 'Words to describe how hot or cold the weather is.',
+                features: [
+                    { feature: 'Hot', description: 'Very warm, high temperature (above 30°C)' },
+                    { feature: 'Warm', description: 'Pleasantly hot (20-25°C)' },
+                    { feature: 'Mild', description: 'Not too hot or cold (15-20°C)' },
+                    { feature: 'Cool', description: 'Slightly cold (10-15°C)' },
+                    { feature: 'Cold', description: 'Low temperature (0-10°C)' },
+                    { feature: 'Freezing', description: 'Very cold, below 0°C' },
+                    { feature: 'Scorching', description: 'Extremely hot' }
+                ],
+                examples: [
+                    { en: "It's hot today, let's go swimming.", pt: "Está quente hoje, vamos nadar." },
+                    { en: "It's freezing outside, wear a coat.", pt: "Está congelando lá fora, use um casaco." },
+                    { en: "The weather is mild and pleasant.", pt: "O clima está ameno e agradável." },
+                    { en: "It's scorching hot in the desert.", pt: "Está extremamente quente no deserto." }
+                ],
+                tip: '🌡️ "Scorching" = muito quente, "freezing" = muito frio.'
+            },
+            // ===== SEVERE WEATHER =====
+            {
+                id: 'severe-1',
+                emoji: '⚠️',
+                title: 'Severe Weather',
+                borderClass: 'severe',
+                question: 'What are severe weather conditions?',
+                answer: 'Extreme and dangerous weather phenomena that can cause damage.',
+                features: [
+                    { feature: 'Hurricane', description: 'Strong tropical storm with heavy rain and wind' },
+                    { feature: 'Tornado', description: 'Rotating column of air, very destructive' },
+                    { feature: 'Blizzard', description: 'Heavy snowstorm with strong winds' },
+                    { feature: 'Thunderstorm', description: 'Storm with thunder, lightning, and rain' },
+                    { feature: 'Flood', description: 'Overflow of water onto dry land' },
+                    { feature: 'Drought', description: 'Extended period without rain' }
+                ],
+                examples: [
+                    { en: "The hurricane destroyed many houses.", pt: "O furacão destruiu muitas casas." },
+                    { en: "A tornado touched down in the area.", pt: "Um tornado tocou o solo na área." },
+                    { en: "The blizzard caused road closures.", pt: "A tempestade de neve causou fechamentos de estradas." },
+                    { en: "There was a severe thunderstorm last night.", pt: "Houve uma forte tempestade com raios ontem à noite." }
+                ],
+                tip: '⚠️ "Severe weather" inclui furacões, tornados, tempestades de neve e inundações.'
+            },
+            // ===== NATURAL PHENOMENA =====
+            {
+                id: 'natural-1',
+                emoji: '🌿',
+                title: 'Natural Phenomena',
+                borderClass: 'natural',
+                question: 'What are natural weather phenomena?',
+                answer: 'Natural events and beautiful atmospheric phenomena.',
+                features: [
+                    { feature: 'Rainbow', description: 'Arc of colors in the sky after rain' },
+                    { feature: 'Fog', description: 'Thick cloud at ground level, reducing visibility' },
+                    { feature: 'Mist', description: 'Light fog, usually over water' },
+                    { feature: 'Humidity', description: 'Amount of moisture in the air' },
+                    { feature: 'Dew', description: 'Water droplets on surfaces in the morning' },
+                    { feature: 'Frost', description: 'Ice crystals on surfaces in cold weather' }
+                ],
+                examples: [
+                    { en: "We saw a beautiful rainbow after the rain.", pt: "Vimos um lindo arco-íris depois da chuva." },
+                    { en: "The fog made it difficult to drive.", pt: "A neblina dificultou a direção." },
+                    { en: "High humidity makes the heat feel worse.", pt: "A alta umidade faz o calor parecer pior." },
+                    { en: "There was frost on the car this morning.", pt: "Havia geada no carro esta manhã." }
+                ],
+                tip: '🌈 "Rainbow" aparece quando há sol e chuva. "Fog" e "mist" reduzem a visibilidade.'
+            }
+        ];
+
+        // ===== COMPARAÇÕES =====
+        const comparisonData = [
+            {
+                title: '🌤️ Rain vs Drizzle vs Downpour',
+                question: 'What is the difference between rain, drizzle, and downpour?',
+                comparisons: [
+                    { term: 'Rain', desc: 'Water falling from clouds in drops' },
+                    { term: 'Drizzle', desc: 'Light rain with very fine drops' },
+                    { term: 'Downpour', desc: 'Heavy, intense rain' }
+                ],
+                examples: [
+                    { en: 'Light drizzle is falling from the sky.', pt: 'Uma garoa fina está caindo do céu.' },
+                    { en: 'The downpour flooded the streets.', pt: 'O temporal inundou as ruas.' }
+                ],
+                tip: '🌧️ Drizzle = chuva leve, downpour = chuva torrencial.'
+            },
+            {
+                title: '🌡️ Hot vs Warm vs Mild vs Cool vs Cold',
+                question: 'What is the difference between hot, warm, mild, cool, and cold?',
+                comparisons: [
+                    { term: 'Hot', desc: 'Very high temperature (above 30°C)' },
+                    { term: 'Warm', desc: 'Pleasantly hot (20-25°C)' },
+                    { term: 'Mild', desc: 'Not too hot or cold (15-20°C)' },
+                    { term: 'Cool', desc: 'Slightly cold (10-15°C)' },
+                    { term: 'Cold', desc: 'Low temperature (0-10°C)' }
+                ],
+                examples: [
+                    { en: 'It\'s hot in the summer.', pt: 'Faz calor no verão.' },
+                    { en: 'It\'s cold in the winter.', pt: 'Faz frio no inverno.' }
+                ],
+                tip: '🌡️ Os termos descrevem diferentes níveis de temperatura.'
+            },
+            {
+                title: '💨 Wind vs Breeze vs Gale vs Gust',
+                question: 'What is the difference between wind, breeze, gale, and gust?',
+                comparisons: [
+                    { term: 'Wind', desc: 'General movement of air' },
+                    { term: 'Breeze', desc: 'Light, gentle wind' },
+                    { term: 'Gale', desc: 'Strong, powerful wind' },
+                    { term: 'Gust', desc: 'Sudden, strong burst of wind' }
+                ],
+                examples: [
+                    { en: 'A gentle breeze cooled the air.', pt: 'Uma brisa suave refrescou o ar.' },
+                    { en: 'The gale knocked down some trees.', pt: 'A ventania derrubou algumas árvores.' }
+                ],
+                tip: '💨 Breeze = leve, gale = forte, gust = rajada repentina.'
+            }
+        ];
+
+        // ===== SEÇÕES DE PRÁTICA =====
+        function createPracticeItems(questions) {
+            return questions.map(q => {
+                const shuffledOptions = shuffleArray([...q.options]);
+                return {
+                    q: q.q,
+                    options: shuffledOptions,
+                    answer: q.answer
+                };
+            });
+        }
+
+        // ===== 1. IDENTIFICAÇÃO =====
+        const identificationQuestions = [
+            { q: '1. "It\'s bright and sunny." - Que tipo de clima é?', options: ['Sunny', 'Cloudy', 'Rainy'], answer: 'Sunny' },
+            { q: '2. "The sky is covered with clouds." - Que tipo de clima é?', options: ['Cloudy', 'Sunny', 'Windy'], answer: 'Cloudy' },
+            { q: '3. "I need an umbrella today." - Que tipo de clima é?', options: ['Rainy', 'Snowy', 'Sunny'], answer: 'Rainy' },
+            { q: '4. "It\'s snowing outside." - Que tipo de clima é?', options: ['Snowy', 'Rainy', 'Windy'], answer: 'Snowy' },
+            { q: '5. "The wind is blowing strongly." - Que tipo de clima é?', options: ['Windy', 'Cloudy', 'Sunny'], answer: 'Windy' },
+            { q: '6. "It\'s below 0°C today." - Que tipo de temperatura é?', options: ['Freezing', 'Hot', 'Warm'], answer: 'Freezing' }
+        ];
+
+        // ===== 2. TRANSFORMAÇÃO =====
+        const transformationQuestions = [
+            { q: '1. "It is sunny." → Transforme para passado.', options: ['It was sunny.', 'It is sunnyed.', 'It were sunny.'], answer: 'It was sunny.' },
+            { q: '2. "The weather is rainy." → Transforme para futuro.', options: ['The weather will be rainy.', 'The weather rained.', 'The weather is rain.'], answer: 'The weather will be rainy.' },
+            { q: '3. "It\'s windy." → Adicione "very".', options: ['It\'s very windy.', 'It\'s windy very.', 'Very it\'s windy.'], answer: 'It\'s very windy.' },
+            { q: '4. "There is fog." → Transforme para adjetivo.', options: ['It is foggy.', 'There is foggy.', 'It is fog.'], answer: 'It is foggy.' },
+            { q: '5. "The temperature is 35°C." → Descreva.', options: ['It is hot.', 'It is cold.', 'It is freezing.'], answer: 'It is hot.' }
+        ];
+
+        // ===== 3. CONECTORES =====
+        const connectorsQuestions = [
+            { q: '1. "It\'s sunny ______ we can go to the beach."', options: ['so', 'because', 'but'], answer: 'so' },
+            { q: '2. "______ it\'s raining, I\'ll take an umbrella."', options: ['Because', 'Although', 'But'], answer: 'Because' },
+            { q: '3. "It\'s cold ______ snowy."', options: ['and', 'but', 'or'], answer: 'and' },
+            { q: '4. "It\'s warm, ______ we\'re going for a walk."', options: ['so', 'because', 'but'], answer: 'so' },
+            { q: '5. "______ it\'s windy, we\'re still going to the park."', options: ['Although', 'Because', 'So'], answer: 'Although' }
+        ];
+
+        // ===== 4. SHADOWING =====
+        const shadowingQuestions = [
+            { q: '1. Repita em voz alta:', options: ['It\'s a beautiful sunny day.', 'It\'s cloudy today.', 'It\'s raining outside.'], answer: 'It\'s a beautiful sunny day.', isShadowing: true },
+            { q: '2. Repita em voz alta:', options: ['The weather is cold and snowy.', 'It\'s warm and pleasant.', 'It\'s very windy today.'], answer: 'The weather is cold and snowy.', isShadowing: true },
+            { q: '3. Repita em voz alta:', options: ['I love rainy days.', 'I hate humid weather.', 'I enjoy sunny mornings.'], answer: 'I love rainy days.', isShadowing: true },
+            { q: '4. Repita em voz alta:', options: ['It\'s freezing outside.', 'The temperature is dropping.', 'It\'s scorching hot.'], answer: 'It\'s freezing outside.', isShadowing: true },
+            { q: '5. Repita em voz alta:', options: ['We saw a beautiful rainbow.', 'The fog is very thick.', 'The wind is howling.'], answer: 'We saw a beautiful rainbow.', isShadowing: true }
+        ];
+
+        // ===== 5. PARÁFRASE =====
+        const paraphraseQuestions = [
+            { q: '1. "It\'s a beautiful sunny day."', options: ['The weather is lovely and bright.', 'It\'s a rainy day.', 'It\'s cloudy and cold.'], answer: 'The weather is lovely and bright.' },
+            { q: '2. "It\'s very cold outside."', options: ['The temperature is quite low.', 'It\'s very hot.', 'It\'s sunny.'], answer: 'The temperature is quite low.' },
+            { q: '3. "The rain is falling heavily."', options: ['There is a downpour.', 'It is drizzling.', 'There is no rain.'], answer: 'There is a downpour.' },
+            { q: '4. "The wind is blowing strongly."', options: ['It\'s very windy.', 'It\'s calm.', 'There is no wind.'], answer: 'It\'s very windy.' },
+            { q: '5. "There is fog on the road."', options: ['Visibility is reduced.', 'The road is clear.', 'It\'s sunny.'], answer: 'Visibility is reduced.' }
+        ];
+
+        // ===== 6. QUIZ - MÚLTIPLA ESCOLHA =====
+        const quizQuestions = [
+            { q: '1. What do we call light rain?', options: ['Drizzle', 'Downpour', 'Sleet'], answer: 'Drizzle' },
+            { q: '2. What is a severe snowstorm called?', options: ['Blizzard', 'Tornado', 'Hurricane'], answer: 'Blizzard' },
+            { q: '3. What is a rotating column of air called?', options: ['Tornado', 'Hurricane', 'Cyclone'], answer: 'Tornado' },
+            { q: '4. What is thick cloud at ground level called?', options: ['Fog', 'Rain', 'Snow'], answer: 'Fog' },
+            { q: '5. What is an extremely hot temperature called?', options: ['Scorching', 'Freezing', 'Mild'], answer: 'Scorching' },
+            { q: '6. What is the amount of moisture in the air called?', options: ['Humidity', 'Fog', 'Dew'], answer: 'Humidity' }
+        ];
+
+        // ===== 7. DIÁLOGO SITUACIONAL =====
+        const dialogueQuestions = [
+            { q: '1. A: "What\'s the weather like today?" B: "It\'s ______."', options: ['sunny', 'rain', 'wind'], answer: 'sunny' },
+            { q: '2. A: "Do you think it will rain?" B: "Yes, the sky is very ______."', options: ['cloudy', 'sunny', 'clear'], answer: 'cloudy' },
+            { q: '3. A: "I need a warm coat." B: "Yes, it\'s very ______ outside."', options: ['cold', 'hot', 'warm'], answer: 'cold' },
+            { q: '4. A: "What should I wear today?" B: "It\'s ______, so bring an umbrella."', options: ['rainy', 'sunny', 'windy'], answer: 'rainy' },
+            { q: '5. A: "The forecast says there\'s a storm coming." B: "I hope it\'s not a ______."', options: ['hurricane', 'sunny', 'warm'], answer: 'hurricane' }
+        ];
+
+        // ===== 8. EXPRESSÕES E GÍRIAS =====
+        const expressionsQuestions = [
+            { q: '1. "It\'s raining cats and dogs" significa:', options: ['Está chovendo muito', 'Está chovendo pouco', 'Está nevando'], answer: 'Está chovendo muito' },
+            { q: '2. "Break the ice" significa:', options: ['Quebrar o gelo / iniciar uma conversa', 'Fazer gelo', 'Quebrar algo'], answer: 'Quebrar o gelo / iniciar uma conversa' },
+            { q: '3. "Under the weather" significa:', options: ['Sentindo-se mal / doente', 'Sob o clima', 'Feliz'], answer: 'Sentindo-se mal / doente' },
+            { q: '4. "Chase rainbows" significa:', options: ['Perseguir sonhos impossíveis', 'Perseguir arco-íris', 'Correr'], answer: 'Perseguir sonhos impossíveis' },
+            { q: '5. "Snowed under" significa:', options: ['Sobrecarregado de trabalho', 'Sob a neve', 'Cansado'], answer: 'Sobrecarregado de trabalho' }
+        ];
+
+        // ===== 9. TRADUÇÃO =====
+        const translationQuestions = [
+            { q: '1. "Está um dia lindo e ensolarado."', options: ['It\'s a beautiful sunny day.', 'It\'s a rainy day.', 'It\'s a cloudy day.'], answer: 'It\'s a beautiful sunny day.' },
+            { q: '2. "O céu está nublado."', options: ['The sky is cloudy.', 'The sky is sunny.', 'The sky is clear.'], answer: 'The sky is cloudy.' },
+            { q: '3. "Está muito frio hoje."', options: ['It\'s very cold today.', 'It\'s very hot today.', 'It\'s warm today.'], answer: 'It\'s very cold today.' },
+            { q: '4. "Vai chover amanhã."', options: ['It will rain tomorrow.', 'It will snow tomorrow.', 'It will be sunny tomorrow.'], answer: 'It will rain tomorrow.' },
+            { q: '5. "O vento está forte."', options: ['The wind is strong.', 'The wind is weak.', 'There is no wind.'], answer: 'The wind is strong.' }
+        ];
+
+        // ===== 10. WEATHER QUIZ (10) =====
+        const weatherQuizQuestions = [
+            { q: '1. What do we call a very strong tropical storm?', options: ['Hurricane', 'Tornado', 'Blizzard'], answer: 'Hurricane' },
+            { q: '2. What is light rain called?', options: ['Drizzle', 'Downpour', 'Sleet'], answer: 'Drizzle' },
+            { q: '3. What is a snowstorm with strong winds called?', options: ['Blizzard', 'Tornado', 'Flood'], answer: 'Blizzard' },
+            { q: '4. What is thick fog at ground level called?', options: ['Mist', 'Haze', 'Frost'], answer: 'Mist' },
+            { q: '5. What is an extremely hot temperature called?', options: ['Scorching', 'Freezing', 'Mild'], answer: 'Scorching' },
+            { q: '6. What is the amount of water in the air called?', options: ['Humidity', 'Dew', 'Fog'], answer: 'Humidity' },
+            { q: '7. What is a sudden, strong burst of wind called?', options: ['Gust', 'Breeze', 'Gale'], answer: 'Gust' },
+            { q: '8. What is rain mixed with snow called?', options: ['Sleet', 'Hail', 'Frost'], answer: 'Sleet' },
+            { q: '9. What is a period without rain called?', options: ['Drought', 'Flood', 'Monsoon'], answer: 'Drought' },
+            { q: '10. What is the arc of colors in the sky after rain called?', options: ['Rainbow', 'Fog', 'Haze'], answer: 'Rainbow' }
+        ];
+
+        // ===== RENDERIZA FLASHCARDS =====
+        function renderFlashcards() {
+            const container = document.getElementById('flashcardContainer');
+            let html = '';
+
+            // Flashcards principais
+            flashcardData.forEach(card => {
+                let examplesHtml = '';
+                let featuresHtml = '';
+
+                if (card.features) {
+                    featuresHtml = `
+                        <ul class="feature-list">
+                            ${card.features.map(f => `
+                                <li><strong>${f.feature}:</strong> ${f.description}</li>
+                            `).join('')}
+                        </ul>
+                    `;
+                }
+
+                if (card.examples) {
+                    examplesHtml = `
+                        <div class="examples">
+                            <p><strong>Exemplos com áudio:</strong></p>
+                            ${card.examples.map(ex => `
+                                <div class="example-item">
+                                    <div class="example-text">
+                                        <span class="example-en">${ex.en}</span>
+                                        <span class="example-pt">→ ${ex.pt}</span>
+                                    </div>
+                                    <div class="audio-row">
+                                        <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                                        <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+
+                html += `
+                    <div class="flashcard ${card.borderClass}" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${card.emoji}</span> ${card.title}</div>
+                        <div class="content">
+                            <div class="question">${card.question}</div>
+                            <div class="content">
+                                ${card.answer ? `<div class="answer">${card.answer}</div>` : ''}
+                                ${featuresHtml}
+                                ${examplesHtml}
+                                ${card.tip ? `<div class="tip">${card.tip}</div>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // Flashcards de comparação
+            comparisonData.forEach(comp => {
+                let compGridHtml = `
+                    <div class="comparison-grid">
+                        ${comp.comparisons.map(c => `
+                            <div class="comp-item">
+                                <strong>${c.term}</strong>
+                                <div class="comp-desc">${c.desc}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+
+                let compExamplesHtml = comp.examples.map(ex => `
+                    <div class="example-item">
+                        <div class="example-text">
+                            <span class="example-en">${ex.en}</span>
+                            <span class="example-pt">→ ${ex.pt}</span>
+                        </div>
+                        <div class="audio-row">
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="us">🇺🇸 US</button>
+                            <button class="audio-btn" data-phrase="${ex.en}" data-accent="uk">🇬🇧 UK</button>
+                        </div>
+                    </div>
+                `).join('');
+
+                html += `
+                    <div class="flashcard comparison" onclick="revealContent(this)">
+                        <div class="flashcard-header"><span class="emoji">${comp.title.split(' ')[0]}</span> ${comp.title}</div>
+                        <div class="content">
+                            <div class="question">${comp.question}</div>
+                            <div class="content">
+                                ${compGridHtml}
+                                <div class="examples">
+                                    <p><strong>Exemplos:</strong></p>
+                                    ${compExamplesHtml}
+                                </div>
+                                <div class="tip">${comp.tip}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            // ===== SEÇÃO 1: IDENTIFICAÇÃO =====
+            html += renderPracticeSection('🔍 Prática - Identificação', identificationQuestions);
+
+            // ===== SEÇÃO 2: TRANSFORMAÇÃO =====
+            html += renderPracticeSection('🔄 Prática - Transformação', transformationQuestions);
+
+            // ===== SEÇÃO 3: CONECTORES =====
+            html += renderPracticeSection('🔗 Prática - Conectores', connectorsQuestions);
+
+            // ===== SEÇÃO 4: SHADOWING =====
+            html += renderPracticeSection('🎤 Prática - Shadowing', shadowingQuestions);
+
+            // ===== SEÇÃO 5: PARÁFRASE =====
+            html += renderPracticeSection('🔄 Prática - Paráfrase', paraphraseQuestions);
+
+            // ===== SEÇÃO 6: QUIZ =====
+            html += renderPracticeSection('❓ Quiz - Múltipla Escolha', quizQuestions);
+
+            // ===== SEÇÃO 7: DIÁLOGO =====
+            html += renderPracticeSection('💬 Prática - Diálogo Situacional', dialogueQuestions);
+
+            // ===== SEÇÃO 8: EXPRESSÕES =====
+            html += renderPracticeSection('💬 Prática - Expressões & Gírias', expressionsQuestions);
+
+            // ===== SEÇÃO 9: TRADUÇÃO =====
+            html += renderPracticeSection('🌐 Prática - Tradução', translationQuestions);
+
+            // ===== SEÇÃO 10: WEATHER QUIZ =====
+            html += renderWeatherQuiz();
+
+            container.innerHTML = html;
+        }
+
+        // ===== FUNÇÃO PARA RENDERIZAR SEÇÕES DE PRÁTICA =====
+        function renderPracticeSection(title, questions) {
+            let practiceItemsHtml = '';
+            questions.forEach((item, index) => {
+                let extraContent = '';
+                if (item.isShadowing) {
+                    const shadowPhrase = item.options[0];
+                    extraContent = `
+                        <div class="shadowing-text">🎤 Repita em voz alta: <strong>"${shadowPhrase}"</strong></div>
+                        <div class="audio-row">
+                            <button class="audio-btn" data-phrase="${shadowPhrase}" data-accent="us">🇺🇸 US</button>
+                            <button class="audio-btn" data-phrase="${shadowPhrase}" data-accent="uk">🇬🇧 UK</button>
+                        </div>
+                    `;
+                }
+
+                const optionsHtml = item.options.map(opt => 
+                    `<li onclick="checkPracticeAnswer(this, '${opt.replace(/'/g, "\\'")}', '${item.answer.replace(/'/g, "\\'")}')">${opt}</li>`
+                ).join('');
+
+                practiceItemsHtml += `
+                    <div class="practice-item">
+                        <div class="practice-question">${item.q}</div>
+                        ${extraContent}
+                        <ul class="quiz-options">${optionsHtml}</ul>
+                        <div class="practice-answer" id="answer-${title.replace(/\s/g, '')}-${index}"></div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="flashcard practice" onclick="revealContent(this)">
+                    <div class="flashcard-header"><span class="emoji">📝</span> ${title}</div>
+                    <div class="content">
+                        <div class="question">${title}</div>
+                        <div class="content">
+                            <div class="practice-content">
+                                ${practiceItemsHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== FUNÇÃO PARA RENDERIZAR WEATHER QUIZ =====
+        function renderWeatherQuiz() {
+            let practiceItemsHtml = '';
+            weatherQuizQuestions.forEach((item, index) => {
+                const optionsHtml = shuffleArray([...item.options]).map(opt => 
+                    `<li onclick="checkPracticeAnswer(this, '${opt.replace(/'/g, "\\'")}', '${item.answer.replace(/'/g, "\\'")}')">${opt}</li>`
+                ).join('');
+
+                practiceItemsHtml += `
+                    <div class="practice-item">
+                        <div class="practice-question">${index + 1}. ${item.q}</div>
+                        <ul class="quiz-options">${optionsHtml}</ul>
+                        <div class="practice-answer" id="answer-weather-${index}"></div>
+                    </div>
+                `;
+            });
+
+            return `
+                <div class="flashcard practice" onclick="revealContent(this)">
+                    <div class="flashcard-header"><span class="emoji">🌤️</span> Weather Vocabulary - Quiz</div>
+                    <div class="content">
+                        <div class="question">Choose the correct answer about weather vocabulary.</div>
+                        <div class="content">
+                            <div class="practice-content">
+                                ${practiceItemsHtml}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ===== FUNÇÃO REVEAL CONTENT =====
+        function revealContent(card) {
+            if (event && event.target && event.target.closest('.audio-btn')) {
+                return;
+            }
+            if (event && event.target && event.target.closest('.quiz-options li')) {
+                return;
+            }
+
+            const contents = card.querySelectorAll('.content');
+            let foundActive = false;
+            contents.forEach(content => {
+                if (!foundActive && !content.classList.contains('active')) {
+                    content.classList.add('active');
+                    foundActive = true;
+                } else if (foundActive) {
+                    content.classList.remove('active');
+                }
+            });
+            if (!foundActive) {
+                contents.forEach(content => content.classList.remove('active'));
+                if (contents[0]) contents[0].classList.add('active');
+            }
+        }
+
+        // ===== FUNÇÃO CHECK PRACTICE ANSWER =====
+        function checkPracticeAnswer(element, selectedOption, correctAnswer) {
+            const selected = selectedOption.trim();
+            const correct = correctAnswer.trim();
+            const isCorrect = selected === correct;
+
+            const parent = element.parentElement;
+            const options = parent.querySelectorAll('li');
+            options.forEach(opt => opt.classList.remove('correct', 'incorrect'));
+
+            const practiceItem = element.closest('.practice-item');
+            const answerDiv = practiceItem.querySelector('.practice-answer');
+
+            if (isCorrect) {
+                element.classList.add('correct');
+                if (answerDiv) {
+                    answerDiv.className = 'practice-answer active correct-answer';
+                    answerDiv.innerHTML = '✅ <strong>RESPOSTA CORRETA!</strong> Parabéns!';
+                }
+            } else {
+                element.classList.add('incorrect');
+                options.forEach(opt => {
+                    if (opt.textContent.trim() === correct) {
+                        opt.classList.add('correct');
+                    }
+                });
+                if (answerDiv) {
+                    answerDiv.className = 'practice-answer active incorrect-answer';
+                    answerDiv.innerHTML = '❌ <strong>RESPOSTA INCORRETA.</strong> A resposta correta é: <strong style="color:#28a745;">' + correct + '</strong>';
+                }
+            }
+            event.stopPropagation();
+        }
+
+        function filterCards(category) {
+            const cards = document.querySelectorAll('.flashcard');
+            cards.forEach(card => {
+                if (category === 'all') {
+                    card.classList.remove('hidden');
+                } else if (card.classList.contains(category)) {
+                    card.classList.remove('hidden');
+                } else {
+                    card.classList.add('hidden');
+                }
+            });
+        }
+
+        // ===== ÁUDIO: Web Speech API =====
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.audio-btn');
+            if (!btn) return;
+
+            e.stopPropagation();
+
+            const phrase = btn.dataset.phrase;
+            const accent = btn.dataset.accent || 'us';
+            if (!phrase) return;
+
+            if (window.speechSynthesis) {
+                window.speechSynthesis.cancel();
+            }
+
+            const utterance = new SpeechSynthesisUtterance(phrase);
+            utterance.lang = accent === 'uk' ? 'en-GB' : 'en-US';
+            utterance.rate = 0.8;
+            utterance.pitch = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            if (voices.length > 0) {
+                let selectedVoice = voices.find(v => v.lang.startsWith(accent === 'uk' ? 'en-GB' : 'en-US'));
+                if (selectedVoice) utterance.voice = selectedVoice;
+            }
+
+            btn.classList.add('playing');
+            utterance.onend = () => btn.classList.remove('playing');
+            utterance.onerror = () => btn.classList.remove('playing');
+
+            window.speechSynthesis.speak(utterance);
+        });
+
+        // ===== INICIALIZAÇÃO =====
+        document.addEventListener('DOMContentLoaded', () => {
+            renderFlashcards();
+
+            if (window.speechSynthesis) {
+                window.speechSynthesis.getVoices();
+                window.speechSynthesis.onvoiceschanged = () => {
+                    window.speechSynthesis.getVoices();
+                };
+            }
+
+            const firstCard = document.querySelector('.flashcard');
+            if (firstCard) {
+                const firstContent = firstCard.querySelector('.content');
+                if (firstContent) firstContent.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>
